@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>習慣トラッカー</title>
+  <style>
+    :root {
+      --bg-top: #e0f2fe;
+      --bg-bottom: #f0fdf4;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --sub: #475569;
+      --line: #dbeafe;
+      --accent: #0369a1;
+      --accent-2: #0284c7;
+      --ok: #166534;
+      --warn: #b45309;
+      --danger: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Yu Gothic UI", "Hiragino Kaku Gothic ProN", sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      background:
+        radial-gradient(1200px 600px at -10% -10%, #bae6fd 0%, transparent 60%),
+        radial-gradient(900px 500px at 110% 0%, #bbf7d0 0%, transparent 60%),
+        linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+      padding: 20px;
+    }
+
+    .app {
+      width: min(860px, 100%);
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      box-shadow: 0 14px 32px rgba(2, 6, 23, 0.12);
+      overflow: hidden;
+    }
+
+    .head {
+      padding: 24px;
+      background: linear-gradient(135deg, #ecfeff, #f0f9ff);
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      color: var(--accent);
+      letter-spacing: 0.01em;
+    }
+
+    .subtext {
+      margin: 8px 0 0;
+      color: var(--sub);
+      font-size: 0.96rem;
+    }
+
+    .today {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: var(--sub);
+    }
+
+    .body {
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel {
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      background: #ffffff;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 1rem;
+    }
+
+    input[type="time"] {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: #ffffff;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-add {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-add:hover {
+      background: var(--accent-2);
+      transform: translateY(-1px);
+    }
+
+    .btn-sub {
+      background: #e0f2fe;
+      color: #075985;
+    }
+
+    .btn-sub:hover {
+      background: #bae6fd;
+    }
+
+    .btn-muted {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .btn-muted:hover {
+      background: #e2e8f0;
+    }
+
+    .remind-status {
+      margin-top: 8px;
+      color: var(--sub);
+      font-size: 0.9rem;
+    }
+
+    .remind-banner {
+      display: none;
+      margin-top: 10px;
+      border: 1px solid #fcd34d;
+      background: #fffbeb;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-weight: 700;
+    }
+
+    .remind-banner.show {
+      display: block;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      background: #f8fafc;
+    }
+
+    .stat .k {
+      font-size: 0.82rem;
+      color: var(--sub);
+    }
+
+    .stat .v {
+      margin-top: 4px;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .item {
+      border: 1px solid #dbeafe;
+      border-radius: 12px;
+      padding: 10px;
+      background: #f8fbff;
+      display: grid;
+      gap: 8px;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .name {
+      font-weight: 700;
+      font-size: 1.05rem;
+      word-break: break-word;
+    }
+
+    .meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--sub);
+      font-size: 0.86rem;
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .chip-ok {
+      color: var(--ok);
+      background: #dcfce7;
+      border-color: #86efac;
+    }
+
+    .chip-no {
+      color: var(--warn);
+      background: #fef3c7;
+      border-color: #fcd34d;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .week-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .day {
+      width: 30px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      text-align: center;
+      padding: 4px 0;
+      background: #ffffff;
+      color: #475569;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .day.done {
+      border-color: #86efac;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .btn-check {
+      background: #dcfce7;
+      color: var(--ok);
+    }
+
+    .btn-uncheck {
+      background: #fef3c7;
+      color: var(--warn);
+    }
+
+    .btn-delete {
+      background: #fee2e2;
+      color: var(--danger);
+      margin-left: auto;
+    }
+
+    .empty {
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      color: var(--sub);
+      background: #f8fafc;
+    }
+
+    @media (max-width: 640px) {
+      .body {
+        padding: 14px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="head">
+      <h1>習慣トラッカー</h1>
+      <p class="subtext">毎日の習慣を記録して、継続日数を伸ばそう。</p>
+      <p id="todayText" class="today"></p>
+    </header>
+
+    <section class="body">
+      <div class="panel">
+        <div class="row">
+          <input id="habitInput" type="text" maxlength="40" placeholder="例: 10分読書 / 水を2L飲む" />
+          <button id="addBtn" class="btn-add">追加</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="row">
+          <input id="remindTimeInput" type="time" />
+          <button id="saveRemindBtn" class="btn-sub">時刻を保存</button>
+          <button id="toggleRemindBtn" class="btn-muted">リマインドON/OFF</button>
+        </div>
+        <div id="remindStatus" class="remind-status">リマインド未設定</div>
+        <div id="remindBanner" class="remind-banner">習慣トラッカーの時間です。今日の達成をチェックしよう。</div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="k">習慣数</div>
+          <div id="totalCount" class="v">0</div>
+        </div>
+        <div class="stat">
+          <div class="k">今日達成</div>
+          <div id="doneCount" class="v">0</div>
+        </div>
+        <div class="stat">
+          <div class="k">達成率</div>
+          <div id="rateCount" class="v">0%</div>
+        </div>
+      </div>
+
+      <div id="habitList" class="list"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "habit-tracker-data-v2";
+
+    const state = {
+      habits: [],
+      reminder: {
+        time: "",
+        enabled: false,
+        lastShownDate: null
+      }
+    };
+
+    const habitInput = document.getElementById("habitInput");
+    const addBtn = document.getElementById("addBtn");
+    const habitList = document.getElementById("habitList");
+    const totalCount = document.getElementById("totalCount");
+    const doneCount = document.getElementById("doneCount");
+    const rateCount = document.getElementById("rateCount");
+    const todayText = document.getElementById("todayText");
+    const remindTimeInput = document.getElementById("remindTimeInput");
+    const saveRemindBtn = document.getElementById("saveRemindBtn");
+    const toggleRemindBtn = document.getElementById("toggleRemindBtn");
+    const remindStatus = document.getElementById("remindStatus");
+    const remindBanner = document.getElementById("remindBanner");
+
+    function todayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function formatToday() {
+      const d = new Date();
+      return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        habits: state.habits,
+        reminder: state.reminder
+      }));
+    }
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const habitsRaw = Array.isArray(parsed?.habits) ? parsed.habits : [];
+          state.habits = habitsRaw.map(normalizeHabit).filter((h) => h.name.trim());
+          state.reminder.time = typeof parsed?.reminder?.time === "string" ? parsed.reminder.time : "";
+          state.reminder.enabled = Boolean(parsed?.reminder?.enabled);
+          state.reminder.lastShownDate = parsed?.reminder?.lastShownDate ? String(parsed.reminder.lastShownDate) : null;
+          return;
+        }
+
+        // v1 compatibility
+        const oldRaw = localStorage.getItem("habit-tracker-data-v1");
+        const oldParsed = oldRaw ? JSON.parse(oldRaw) : [];
+        if (Array.isArray(oldParsed)) {
+          state.habits = oldParsed.map(normalizeHabit).filter((h) => h.name.trim());
+        }
+      } catch {
+        state.habits = [];
+        state.reminder = { time: "", enabled: false, lastShownDate: null };
+      }
+    }
+
+    function calcDone() {
+      const t = todayKey();
+      return state.habits.filter((h) => h.doneDates.includes(t)).length;
+    }
+
+    function normalizeHabit(h) {
+      const dates = Array.isArray(h?.doneDates)
+        ? h.doneDates.map((d) => String(d)).filter(Boolean)
+        : (h?.lastDate ? [String(h.lastDate)] : []);
+      return {
+        id: String(h?.id || crypto.randomUUID()),
+        name: String(h?.name || "").slice(0, 40),
+        doneDates: [...new Set(dates)].sort()
+      };
+    }
+
+    function getLastDate(habit) {
+      const len = habit.doneDates.length;
+      return len > 0 ? habit.doneDates[len - 1] : null;
+    }
+
+    function calcStreak(habit) {
+      if (habit.doneDates.length === 0) return 0;
+      const set = new Set(habit.doneDates);
+      let cursor = new Date();
+      const t = todayKey();
+      if (!set.has(t)) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      let streak = 0;
+      while (true) {
+        const key = cursor.toISOString().slice(0, 10);
+        if (!set.has(key)) break;
+        streak += 1;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function getWeekKeys() {
+      const days = [];
+      for (let i = 6; i >= 0; i -= 1) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        days.push(d.toISOString().slice(0, 10));
+      }
+      return days;
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll("\"", "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function render() {
+      const total = state.habits.length;
+      const done = calcDone();
+      const rate = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      totalCount.textContent = String(total);
+      doneCount.textContent = String(done);
+      rateCount.textContent = `${rate}%`;
+
+      if (total === 0) {
+        habitList.innerHTML = `<div class="empty">まだ習慣がありません。上から追加してみよう。</div>`;
+        renderReminderStatus();
+        return;
+      }
+
+      const t = todayKey();
+      const week = getWeekKeys();
+      habitList.innerHTML = state.habits.map((habit) => {
+        const doneToday = habit.doneDates.includes(t);
+        const streak = calcStreak(habit);
+        const lastDate = getLastDate(habit);
+        const weekSet = new Set(habit.doneDates);
+        const weekHtml = week.map((key) => {
+          const dayNum = Number(key.slice(8, 10));
+          return `<span class="day ${weekSet.has(key) ? "done" : ""}">${dayNum}</span>`;
+        }).join("");
+        return `
+          <article class="item">
+            <div class="item-top">
+              <div class="name">${escapeHtml(habit.name)}</div>
+              <span class="chip ${doneToday ? "chip-ok" : "chip-no"}">${doneToday ? "今日達成" : "未達成"}</span>
+            </div>
+            <div class="meta">
+              <span>連続: ${streak}日</span>
+              <span>最終達成: ${lastDate ? lastDate : "なし"}</span>
+            </div>
+            <div class="meta">直近7日:</div>
+            <div class="week-strip">
+              ${weekHtml}
+            </div>
+            <div class="item-actions">
+              <button class="${doneToday ? "btn-uncheck" : "btn-check"}" data-action="${doneToday ? "undo" : "check"}" data-id="${habit.id}">
+                ${doneToday ? "今日の達成を取り消す" : "今日達成した"}
+              </button>
+              <button class="btn-delete" data-action="delete" data-id="${habit.id}">削除</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+      renderReminderStatus();
+    }
+
+    function addHabit() {
+      const name = habitInput.value.trim();
+      if (!name) return;
+
+      state.habits.unshift({
+        id: crypto.randomUUID(),
+        name,
+        doneDates: []
+      });
+
+      habitInput.value = "";
+      save();
+      render();
+      habitInput.focus();
+    }
+
+    function onCheck(id) {
+      const habit = state.habits.find((h) => h.id === id);
+      if (!habit) return;
+
+      const t = todayKey();
+      if (habit.doneDates.includes(t)) return;
+      habit.doneDates.push(t);
+      habit.doneDates = [...new Set(habit.doneDates)].sort();
+      save();
+      render();
+    }
+
+    function onUndo(id) {
+      const habit = state.habits.find((h) => h.id === id);
+      if (!habit) return;
+
+      const t = todayKey();
+      if (!habit.doneDates.includes(t)) return;
+      habit.doneDates = habit.doneDates.filter((d) => d !== t);
+      save();
+      render();
+    }
+
+    function onDelete(id) {
+      state.habits = state.habits.filter((h) => h.id !== id);
+      save();
+      render();
+    }
+
+    function renderReminderStatus() {
+      if (!state.reminder.time) {
+        remindStatus.textContent = "リマインド未設定";
+        remindBanner.classList.remove("show");
+        return;
+      }
+      remindStatus.textContent = `毎日 ${state.reminder.time} に通知: ${state.reminder.enabled ? "ON" : "OFF"}`;
+    }
+
+    function maybeShowReminder() {
+      if (!state.reminder.enabled || !state.reminder.time) return;
+
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const nowHm = `${hh}:${mm}`;
+      const t = todayKey();
+
+      if (nowHm !== state.reminder.time) return;
+      if (state.reminder.lastShownDate === t) return;
+
+      state.reminder.lastShownDate = t;
+      save();
+      remindBanner.classList.add("show");
+      setTimeout(() => remindBanner.classList.remove("show"), 15000);
+    }
+
+    addBtn.addEventListener("click", addHabit);
+    habitInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addHabit();
+    });
+
+    saveRemindBtn.addEventListener("click", () => {
+      const val = remindTimeInput.value;
+      if (!val) return;
+      state.reminder.time = val;
+      if (!state.reminder.enabled) state.reminder.enabled = true;
+      save();
+      renderReminderStatus();
+    });
+
+    toggleRemindBtn.addEventListener("click", () => {
+      state.reminder.enabled = !state.reminder.enabled;
+      save();
+      renderReminderStatus();
+    });
+
+    habitList.addEventListener("click", (e) => {
+      const target = e.target.closest("button[data-action]");
+      if (!target) return;
+      const id = target.dataset.id;
+      const action = target.dataset.action;
+      if (!id || !action) return;
+
+      if (action === "check") onCheck(id);
+      if (action === "undo") onUndo(id);
+      if (action === "delete") onDelete(id);
+    });
+
+    todayText.textContent = `今日: ${formatToday()}`;
+    load();
+    remindTimeInput.value = state.reminder.time || "";
+    render();
+    setInterval(maybeShowReminder, 30000);
+    maybeShowReminder();
+  </script>
+</body>
+</html>
